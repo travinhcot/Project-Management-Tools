@@ -175,6 +175,8 @@ export interface KickoffGateway {
 /** Resolves a project's kick-off meeting link (the FIRST_MEETING resource), if set. */
 export interface MeetingLinkGateway {
   meetingUrl(projectId: string): Promise<string | null>;
+  /** When the project's first meeting happens (projects.first_meeting_at), if set. */
+  meetingAt?(projectId: string): Promise<string | null>;
 }
 
 export interface EmailsOptions {

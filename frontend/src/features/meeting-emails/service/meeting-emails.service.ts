@@ -202,6 +202,7 @@ export async function getMeetingEmails(semesterId?: string): Promise<{
       kickoff: project.kickoff
         ? mapKickoff(project.kickoff, campaignById.get(project.kickoff.id))
         : null,
+      firstMeetingAt: project.first_meeting_at ?? null,
     })),
     links: {
       semesterId: data.semester.id,

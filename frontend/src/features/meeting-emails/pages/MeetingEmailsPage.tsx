@@ -22,12 +22,16 @@ import {
   scheduleKickoff,
   sendCampaignNow,
   sendKickoffNow,
+  setFirstMeeting,
+  setFirstMeetingForAll,
   type ActionResult,
 } from "@/features/meeting-emails/actions";
 import { SemesterEmailsCard } from "@/features/meeting-emails/components/SemesterEmailsCard";
 import { SemesterLinksDrawer } from "@/features/meeting-emails/components/drawers/SemesterLinksDrawer";
 import { DeliveryDrawer } from "@/features/meeting-emails/components/drawers/DeliveryDrawer";
 import { ScheduleDrawer } from "@/features/meeting-emails/components/drawers/ScheduleDrawer";
+import { MeetingTimeDrawer } from "@/features/meeting-emails/components/drawers/MeetingTimeDrawer";
+import { Button } from "@/shared/components/Button";
 import { EmailPreview } from "@/features/meeting-emails/components/EmailPreview";
 import { MeetingEmailRow } from "@/features/meeting-emails/components/MeetingEmailRow";
 import type {
@@ -42,6 +46,8 @@ type DrawerState =
   | { kind: "link"; id: string }
   | { kind: "delivery"; id: string }
   | { kind: "schedule"; id: string }
+  | { kind: "meeting-time"; id: string }
+  | { kind: "meeting-time-all" }
   | { kind: "semester-links" }
   | { kind: "kickoff-all" }
   | { kind: "demo" }
@@ -164,6 +170,39 @@ export function MeetingEmailsPage({
           }
         />
       )}
+      {projects.length > 0 && (
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-surface p-4 shadow-card">
+          <p className="mr-auto text-xs text-muted">
+            The kick-off email tells members when their first meeting is.
+          </p>
+          <Button
+            variant="link"
+            disabled={busyId === SEMESTER_KEY}
+            onClick={() => {
+              setError(null);
+              setDrawer({ kind: "meeting-time-all" });
+            }}
+          >
+            Set meeting time for all
+          </Button>
+          {/* Super-admins get this in the semester card; per-project scheduling is open to department admins. */}
+          {!superAdmin && (
+            <Button
+              variant="link"
+              disabled={
+                busyId === SEMESTER_KEY ||
+                !projects.some((p) => ["ready", "scheduled"].includes(getSendStatus(p).key))
+              }
+              onClick={() => {
+                setError(null);
+                setDrawer({ kind: "kickoff-all" });
+              }}
+            >
+              Schedule kick-start emails for all
+            </Button>
+          )}
+        </div>
+      )}
       {!drawer && errorMessage(SEMESTER_KEY) && (
         <p
           role="alert"
@@ -233,6 +272,11 @@ export function MeetingEmailsPage({
                   setError(null);
                   setDrawer({ kind: "link", id: project.id });
                 }}
+                onSetMeetingTime={() => {
+                  setSelectedId(project.id);
+                  setError(null);
+                  setDrawer({ kind: "meeting-time", id: project.id });
+                }}
               />
             ))
           ) : (
@@ -271,7 +315,52 @@ export function MeetingEmailsPage({
           }
         />
       )}
-      {semester && links && drawer?.kind === "kickoff-all" && (
+      {semester && drawer?.kind === "meeting-time-all" && (
+        <MeetingTimeDrawer
+          projectName="All projects"
+          semester={semester}
+          current={null}
+          note="Every project in this list gets this first meeting time. Kick-off emails not yet sent will state it."
+          busy={busyId === SEMESTER_KEY}
+          error={errorMessage(SEMESTER_KEY)}
+          onClose={() => setDrawer(null)}
+          onSave={(iso) =>
+            void perform(SEMESTER_KEY, async () => {
+              const result = await setFirstMeetingForAll(
+                projects.map((project) => ({ projectId: project.id, name: project.name })),
+                iso,
+              );
+              if (!result.ok || result.failed.length === 0) return result;
+              return {
+                ok: false as const,
+                code: "PARTIAL",
+                message: `${result.done} set. Could not set ${result.failed
+                  .map((item) => `${item.name} (${item.message})`)
+                  .join(", ")}.`,
+              };
+            })
+          }
+        />
+      )}
+      {semester && drawer?.kind === "meeting-time" && drawerProject && (
+        <MeetingTimeDrawer
+          key={drawerProject.id}
+          projectName={drawerProject.name}
+          semester={semester}
+          current={drawerProject.firstMeetingAt}
+          note="The kick-off email states this time. An email already sent is not changed."
+          busy={busyId === drawerProject.id}
+          error={errorMessage(drawerProject.id)}
+          onClose={() => setDrawer(null)}
+          onSave={(iso) =>
+            void perform(drawerProject.id, () => setFirstMeeting(drawerProject.id, iso))
+          }
+          onClear={() =>
+            void perform(drawerProject.id, () => setFirstMeeting(drawerProject.id, null))
+          }
+        />
+      )}
+      {semester && drawer?.kind === "kickoff-all" && (
         <ScheduleDrawer
           projectName="All projects"
           semester={semester}

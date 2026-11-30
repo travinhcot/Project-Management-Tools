@@ -168,6 +168,22 @@ export function updateProjectBody(body: unknown): ProjectUpdate {
   return { expected_updated_at: expected, changes };
 }
 
+/** Body for the first meeting time: { "first_meeting_at": "2026-12-08T14:00:00+07:00" | null }. */
+export function firstMeetingBody(body: unknown): { firstMeetingAt: string | null } {
+  const input = objectBody(body);
+  rejectUnknownKeys(input, ["first_meeting_at"], "Only first_meeting_at can be provided.");
+  const value = input.first_meeting_at;
+  if (value === null) return { firstMeetingAt: null };
+  if (
+    typeof value !== "string" ||
+    !TIMESTAMP_PATTERN.test(value) ||
+    Number.isNaN(Date.parse(value))
+  ) {
+    invalid("first_meeting_at must be an ISO timestamp with a time zone, or null.");
+  }
+  return { firstMeetingAt: value };
+}
+
 /** Archive body is optional: { "cancel_kickoff": true }. */
 export function archiveProjectBody(body: unknown): { cancelKickoff: boolean } {
   if (body === undefined || body === null) return { cancelKickoff: false };

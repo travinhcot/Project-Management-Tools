@@ -70,6 +70,8 @@ export interface Project {
   resources: ProjectResourceSummary;
   /** ISO timestamp of the kick-off email, null when none exists. */
   kickoffAt: string | null;
+  /** ISO timestamp of the first (kick-start) meeting itself; shown in the kick-off email. */
+  firstMeetingAt: string | null;
   /** Exact string from the backend; PATCH needs it back as expected_updated_at. */
   updatedAt: string;
 }

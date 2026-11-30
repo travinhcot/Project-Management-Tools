@@ -207,6 +207,40 @@ export async function scheduleKickoffForAll(
   return { ok: true, done, failed };
 }
 
+/** `iso` is a timestamp with offset (e.g. 2026-12-08T14:00:00+07:00); null clears it. */
+export async function setFirstMeeting(projectId: string, iso: string | null): Promise<ActionResult> {
+  return write(() =>
+    backendFetch(`/api/admin/projects/${projectId}/first-meeting`, {
+      method: "PUT",
+      body: { first_meeting_at: iso },
+    }),
+  );
+}
+
+/** One first-meeting time for many projects; reports the ones that failed. */
+export async function setFirstMeetingForAll(
+  targets: { projectId: string; name: string }[],
+  iso: string,
+): Promise<ActionResult<{ done: number; failed: { name: string; message: string }[] }>> {
+  let done = 0;
+  const failed: { name: string; message: string }[] = [];
+  for (const target of targets) {
+    try {
+      await backendFetch(`/api/admin/projects/${target.projectId}/first-meeting`, {
+        method: "PUT",
+        body: { first_meeting_at: iso },
+      });
+      done += 1;
+    } catch (error) {
+      if (!(error instanceof ApiError)) throw error;
+      failed.push({ name: target.name, message: error.message });
+    }
+  }
+  revalidatePath(PATH);
+  revalidatePath("/projects");
+  return { ok: true, done, failed };
+}
+
 /**
  * One date for every project's follow-up "project resources" email: projects without an active
  * email get one scheduled, scheduled ones are moved. Sending or sent ones are left alone.

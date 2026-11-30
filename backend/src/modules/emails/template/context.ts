@@ -8,6 +8,7 @@ export interface ContextSource {
   readonly semesterName: string;
   readonly demoUrl: string | null;
   readonly meetingUrl?: string | null;
+  readonly meetingAt?: string | null;
 }
 
 /** Builds the template input; the project link is `{appUrl}/projects` (no project id). */
@@ -25,5 +26,6 @@ export function buildContext(
     semesterName: source.semesterName,
     demoUrl: source.demoUrl,
     meetingUrl: source.meetingUrl ?? null,
+    meetingAt: source.meetingAt ?? null,
   };
 }

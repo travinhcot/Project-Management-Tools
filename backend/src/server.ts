@@ -75,6 +75,15 @@ const meetingLinks = {
     if (error) throw error;
     return typeof data === "string" ? data : null;
   },
+  async meetingAt(projectId: string): Promise<string | null> {
+    const { data, error } = await adminClient
+      .from("projects")
+      .select("first_meeting_at")
+      .eq("id", projectId)
+      .maybeSingle();
+    if (error) throw error;
+    return data?.first_meeting_at ?? null;
+  },
 };
 const emails = createEmailsInterface(adminClient, {
   meetingLinks,

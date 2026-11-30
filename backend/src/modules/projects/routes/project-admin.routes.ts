@@ -26,6 +26,7 @@ export function createProjectAdminRouter(
   router.get("/:projectId/archive-impact", controller.archiveImpact);
   router.post("/:projectId/archive", controller.archive);
   router.post("/:projectId/unarchive", controller.unarchive);
+  router.put("/:projectId/first-meeting", controller.setFirstMeeting);
   router.post("/:projectId/members", memberController.assign);
   router.patch(
     "/:projectId/members/:rosterMemberId",
