@@ -27,6 +27,7 @@ export interface ProjectDto {
   type: "SOFTWARE" | "HARDWARE" | "RESEARCH" | "EVENT" | "CONTENT";
   status: "PLANNING" | "ONGOING" | "COMPLETED" | "FAILED";
   updated_at: string;
+  first_meeting_at: string | null;
   member_count: number;
   leader: { roster_member_id: string; full_name: string } | null;
   kickoff: { id: string; status: string; scheduled_at: string | null } | null;
@@ -83,6 +84,7 @@ export function mapProject(dto: ProjectDto): Project {
       applicable: dto.resources?.applicable ?? [],
     },
     kickoffAt: dto.kickoff?.scheduled_at ?? null,
+    firstMeetingAt: dto.first_meeting_at ?? null,
     updatedAt: dto.updated_at,
   };
 }

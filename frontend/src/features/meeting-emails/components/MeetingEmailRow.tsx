@@ -49,6 +49,7 @@ export function MeetingEmailRow({
   onCancel,
   onViewDelivery,
   onAddLink,
+  onSetMeetingTime,
 }: {
   project: MeetingEmailProject;
   selected: boolean;
@@ -61,6 +62,7 @@ export function MeetingEmailRow({
   onCancel: () => void;
   onViewDelivery: () => void;
   onAddLink: () => void;
+  onSetMeetingTime: () => void;
 }) {
   const status = getSendStatus(project);
   const pill = describe(status);
@@ -130,6 +132,12 @@ export function MeetingEmailRow({
             No meeting link yet. Add a semester link or set one for this project
           </p>
         )}
+        <p className="text-[10px] font-bold text-muted">FIRST MEETING TIME</p>
+        {project.firstMeetingAt ? (
+          <p className="text-[13px] font-medium text-ink">{formatGmt7(project.firstMeetingAt)}</p>
+        ) : (
+          <p className="text-[13px] font-medium text-amber">Not set: the email won’t mention a time</p>
+        )}
         <p className="text-[11px] text-muted">{note}</p>
       </div>
 
@@ -182,6 +190,9 @@ export function MeetingEmailRow({
             Add meeting link
           </Button>
         )}
+        <Button variant="ghost" onClick={onSetMeetingTime} disabled={busy} className="h-9 w-full text-xs">
+          {project.firstMeetingAt ? "Change meeting time" : "Set meeting time"}
+        </Button>
         {project.usesSharedLink && (status.key === "ready" || status.key === "scheduled") && (
           <Button variant="ghost" onClick={onAddLink} disabled={busy} className="h-9 w-full text-xs">
             Use own link

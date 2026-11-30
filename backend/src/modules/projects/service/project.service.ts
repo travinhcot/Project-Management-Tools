@@ -198,6 +198,18 @@ export function createProjectService(
       );
     },
 
+    /** null clears it. Never touches the kick-off email; the email reads it when it is sent. */
+    setFirstMeeting(
+      actorId: string,
+      projectId: string,
+      firstMeetingAt: string | null,
+      requestId: string,
+    ) {
+      return guarded(() =>
+        repository.setFirstMeeting({ actorId, projectId, firstMeetingAt, requestId }),
+      );
+    },
+
     unarchive(actorId: string, projectId: string, requestId: string) {
       return guarded(() =>
         repository.unarchive({ actorId, projectId, requestId }),

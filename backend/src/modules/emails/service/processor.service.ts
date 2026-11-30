@@ -44,10 +44,13 @@ export function createProcessorService(
 
   /** A timeout or a thrown error means the mail may or may not have left: UNKNOWN, never auto-resent. */
   async function send(job: SendJob): Promise<SendResult> {
-    const meetingUrl =
-      job.kind === "KICKOFF" && job.project_id
-        ? await options.meetingLinks?.meetingUrl(job.project_id).catch(() => null)
-        : null;
+    const kickoffProject = job.kind === "KICKOFF" ? job.project_id : null;
+    const [meetingUrl, meetingAt] = kickoffProject
+      ? await Promise.all([
+          options.meetingLinks?.meetingUrl(kickoffProject).catch(() => null),
+          options.meetingLinks?.meetingAt?.(kickoffProject).catch(() => null),
+        ])
+      : [null, null];
     const rendered = renderEmail(
       job.kind,
       buildContext(
@@ -59,6 +62,7 @@ export function createProcessorService(
           semesterName: job.semester_name,
           demoUrl: job.demo_registration_url,
           meetingUrl,
+          meetingAt,
         },
         options.appUrl,
       ),

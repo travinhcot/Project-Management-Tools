@@ -9,6 +9,7 @@ import { projectIdParam } from "../common/project-params.ts";
 import {
   archiveProjectBody,
   createProjectBody,
+  firstMeetingBody,
   listProjectsQuery,
   updateProjectBody,
 } from "../dto/project-admin.dto.ts";
@@ -69,6 +70,16 @@ export function createProjectAdminController(service: ProjectService) {
         randomUUID(),
       );
       res.json({ project });
+    },
+    async setFirstMeeting(req: IdRequest, res: Response<unknown, ActorLocals>) {
+      const actor = requireActor(res.locals);
+      const firstMeetingAt = await service.setFirstMeeting(
+        actor.userId,
+        projectIdParam(req.params.projectId),
+        firstMeetingBody(req.body).firstMeetingAt,
+        randomUUID(),
+      );
+      res.json({ first_meeting_at: firstMeetingAt });
     },
     async unarchive(req: IdRequest, res: Response<unknown, ActorLocals>) {
       const actor = requireActor(res.locals);

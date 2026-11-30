@@ -8,6 +8,8 @@ export interface TemplateContext {
   readonly semesterName: string;
   readonly demoUrl: string | null;
   readonly meetingUrl?: string | null;
+  /** ISO timestamp of the first meeting. */
+  readonly meetingAt?: string | null;
 }
 
 export interface RenderedEmail {

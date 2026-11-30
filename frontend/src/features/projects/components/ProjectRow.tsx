@@ -7,7 +7,8 @@ import {
 } from "@/shared/components/ProjectTypePill";
 import { ProjectMemberList } from "@/features/projects/components/ProjectMemberList";
 import { ResourceTile } from "@/features/projects/components/ResourceTile";
-import { formatKickoff } from "@/features/projects/utils/format";
+import { useRouter } from "next/navigation";
+import { formatGmt7 } from "@/features/projects/utils/format";
 import { StatusPill } from "@/features/projects/components/StatusPill";
 import type { Project, ResourceSlot } from "@/features/projects/models/project";
 
@@ -108,6 +109,7 @@ export function ProjectRow({
   onOpenGithub: () => void;
   onArchive: () => void;
 }) {
+  const router = useRouter();
   const memberLabel = project.memberCount === 1 ? "member" : "members";
 
   return (
@@ -192,21 +194,13 @@ export function ProjectRow({
           />
         )}
 
-        {project.kickoffAt ? (
-          <ResourceTile
-            label="Kickstart"
-            state="set"
-            value={formatKickoff(project.kickoffAt)}
-            onOpen={onEdit}
-          />
-        ) : (
-          <ResourceTile
-            label="Kickstart"
-            state="missing"
-            value="Set kickstart date"
-            onOpen={onEdit}
-          />
-        )}
+        {/* The meeting time and the kick-off email are both managed on the Meeting emails page. */}
+        <ResourceTile
+          label="Kickstart meeting"
+          state={project.firstMeetingAt ? "set" : "missing"}
+          value={project.firstMeetingAt ? formatGmt7(project.firstMeetingAt) : "Set kickstart time"}
+          onOpen={() => router.push(`/meeting-emails?semester=${encodeURIComponent(project.semesterId)}`)}
+        />
 
         <SlotTile project={project} slot="GITHUB_REPO" onOpen={onEditResource} />
         <SlotTile project={project} slot="DEMO_GUIDE" onOpen={onEditResource} />

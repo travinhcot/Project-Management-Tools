@@ -56,6 +56,8 @@ export interface MeetingEmailProject {
   memberCount: number;
   /** Latest kick-off campaign, null if none was ever created. */
   kickoff: Kickoff | null;
+  /** ISO timestamp of the first meeting; the kick-off email states it. */
+  firstMeetingAt: string | null;
 }
 
 /** The semester-wide demo-registration email (one per semester, not per project). */

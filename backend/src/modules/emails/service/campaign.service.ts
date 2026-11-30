@@ -72,12 +72,14 @@ export function createCampaignService(
       departmentId?: string | null,
     ): Promise<RenderedEmail> {
       const campaign = await requireCampaign(campaignId, departmentId);
-      const meetingUrl =
-        campaign.kind === "KICKOFF" && campaign.project_id
-          ? await options.meetingLinks
-              ?.meetingUrl(campaign.project_id)
-              .catch(() => null)
-          : null;
+      const kickoffProject =
+        campaign.kind === "KICKOFF" ? campaign.project_id : null;
+      const [meetingUrl, meetingAt] = kickoffProject
+        ? await Promise.all([
+            options.meetingLinks?.meetingUrl(kickoffProject).catch(() => null),
+            options.meetingLinks?.meetingAt?.(kickoffProject).catch(() => null),
+          ])
+        : [null, null];
       return renderEmail(
         campaign.kind,
         buildContext(
@@ -89,6 +91,7 @@ export function createCampaignService(
             semesterName: campaign.semester_name,
             demoUrl: campaign.demo_registration_url,
             meetingUrl,
+            meetingAt,
           },
           options.appUrl,
         ),

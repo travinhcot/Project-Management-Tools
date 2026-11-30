@@ -31,6 +31,8 @@ export interface Project {
   readonly created_at: string;
   /** Send this back as expected_updated_at when editing. */
   readonly updated_at: string;
+  /** When the first (kick-start) meeting happens; read by the kick-off email. */
+  readonly first_meeting_at: string | null;
 }
 
 export interface ProjectCreate {
